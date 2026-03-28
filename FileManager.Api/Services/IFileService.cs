@@ -8,4 +8,7 @@ public interface IFileService
 
 
     Task UploadImageAsync(IFormFile image, CancellationToken cancellationToken = default!);
+
+    Task<(byte[] fileContent,string contentType,string fileName)> DownloadAsync(Guid id, CancellationToken cancellationToken = default!);
+
 }

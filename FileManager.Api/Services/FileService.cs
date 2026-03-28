@@ -10,6 +10,7 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
     private readonly string _imagesPath = $"{webHostEnvironment.WebRootPath}/Images";
     private readonly ApplicationDbContext _context = context;
 
+
     public async Task<Guid> UploadAsync(IFormFile file, CancellationToken cancellationToken = default)
     {
        var uploadedFile = await SaveFile(file, cancellationToken);
@@ -38,6 +39,22 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
         await _context.AddRangeAsync(uploadedFiles, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
         return uploadedFiles.Select(f => f.Id).ToList();
+
+    }
+
+    public async Task<(byte[] fileContent, string contentType, string fileName)> DownloadAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var file = await _context.Files.FindAsync(id);
+        if (file is null)
+            return (Array.Empty<byte>(), string.Empty, string.Empty);
+
+        var path = Path.Combine(_filesPath, file.StoredFileName);
+        MemoryStream memoryStream = new();  
+        using FileStream fileStream = new(path, FileMode.Open);
+         fileStream.CopyTo(memoryStream);
+
+        memoryStream.Position = 0;
+        return (memoryStream.ToArray(), file.ContentType, file.FileName);
 
     }
     private async Task<UploadedFile> SaveFile(IFormFile file,CancellationToken cancellationToken=default!)
