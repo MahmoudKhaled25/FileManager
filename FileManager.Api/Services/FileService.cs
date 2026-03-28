@@ -57,6 +57,19 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
         return (memoryStream.ToArray(), file.ContentType, file.FileName);
 
     }
+
+    public async Task<(FileStream? fileStream, string contentType, string fileName)> StreamAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var file = _context.Files.Find(id);
+        if(file is null)
+            return (null, string.Empty, string.Empty);
+
+        var path = Path.Combine(_filesPath, file.StoredFileName);
+
+        var fileStream = File.OpenRead(path);
+
+        return (fileStream, file.ContentType, file.FileName);
+    }
     private async Task<UploadedFile> SaveFile(IFormFile file,CancellationToken cancellationToken=default!)
     {
         var randomFileName = Path.GetRandomFileName();
@@ -76,4 +89,6 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
 
         return uploadedFile;
     }
+
+
 }

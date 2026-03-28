@@ -11,4 +11,6 @@ public interface IFileService
 
     Task<(byte[] fileContent,string contentType,string fileName)> DownloadAsync(Guid id, CancellationToken cancellationToken = default!);
 
+    Task<(FileStream? fileStream, string contentType, string fileName)> StreamAsync(Guid id, CancellationToken cancellationToken = default!);
+
 }
