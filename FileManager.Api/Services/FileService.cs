@@ -7,6 +7,7 @@ namespace FileManager.Api.Services;
 public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbContext context) : IFileService
 {
     private readonly string _filesPath =  $"{webHostEnvironment.WebRootPath}/Uploads";
+    private readonly string _imagesPath = $"{webHostEnvironment.WebRootPath}/Images";
     private readonly ApplicationDbContext _context = context;
 
     public async Task<Guid> UploadAsync(IFormFile file, CancellationToken cancellationToken = default)
@@ -16,6 +17,16 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
         await _context.SaveChangesAsync(cancellationToken);
         return uploadedFile.Id;
     }
+
+    public async Task UploadImageAsync(IFormFile image, CancellationToken cancellationToken = default)
+    {
+        var path = Path.Combine(_imagesPath, image.FileName);
+
+        using var stream = File.Create(path);
+        await image.CopyToAsync(stream, cancellationToken);
+
+    }
+
     public async Task<IEnumerable<Guid>> UploadManyAsync(IFormFileCollection files, CancellationToken cancellationToken = default)
     {
         List<UploadedFile> uploadedFiles = [];

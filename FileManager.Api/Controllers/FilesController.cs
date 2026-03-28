@@ -22,6 +22,11 @@ public class FilesController(IFileService fileService) : ControllerBase
         var filesId = await _fileService.UploadManyAsync(request.Files, cancellationToken);
         return Ok(filesId);
     }
-
+    [HttpPost("upload-image")]
+    public async Task<IActionResult> UploadImage([FromForm] UploadImageRequest request, CancellationToken cancellationToken)
+    {
+        await _fileService.UploadImageAsync(request.Image, cancellationToken);
+        return Created();
+    }
 
 }
