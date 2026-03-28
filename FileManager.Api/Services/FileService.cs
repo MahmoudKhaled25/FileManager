@@ -16,7 +16,6 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
         await _context.SaveChangesAsync(cancellationToken);
         return uploadedFile.Id;
     }
-
     public async Task<IEnumerable<Guid>> UploadManyAsync(IFormFileCollection files, CancellationToken cancellationToken = default)
     {
         List<UploadedFile> uploadedFiles = [];
@@ -30,7 +29,6 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
         return uploadedFiles.Select(f => f.Id).ToList();
 
     }
-
     private async Task<UploadedFile> SaveFile(IFormFile file,CancellationToken cancellationToken=default!)
     {
         var randomFileName = Path.GetRandomFileName();
