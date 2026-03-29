@@ -42,22 +42,27 @@ public class FileService(IWebHostEnvironment webHostEnvironment,ApplicationDbCon
 
     }
 
-    public async Task<(byte[] fileContent, string contentType, string fileName)> DownloadAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<(Stream stream, string contentType, string fileName)?> DownloadAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var file = await _context.Files.FindAsync(id);
         if (file is null)
-            return (Array.Empty<byte>(), string.Empty, string.Empty);
+            return null;
 
         var path = Path.Combine(_filesPath, file.StoredFileName);
-        MemoryStream memoryStream = new();  
-        using FileStream fileStream = new(path, FileMode.Open);
-         fileStream.CopyTo(memoryStream);
 
-        memoryStream.Position = 0;
-        return (memoryStream.ToArray(), file.ContentType, file.FileName);
+        if (!File.Exists(path))
+            return null;
 
+        var stream = new FileStream(
+            path,
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.Read,
+            4096,
+            useAsync: true);
+
+        return (stream, file.ContentType, file.FileName);
     }
-
     public async Task<(FileStream? fileStream, string contentType, string fileName)> StreamAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var file = _context.Files.Find(id);

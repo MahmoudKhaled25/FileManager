@@ -31,8 +31,12 @@ public class FilesController(IFileService fileService) : ControllerBase
     [HttpGet("download/{id}")]
     public async Task<IActionResult> Download([FromRoute] Guid id, CancellationToken cancellationToken)
     {
-     var (fileContent,contentType,fileName) = await _fileService.DownloadAsync(id,cancellationToken);
-        return fileContent is [] ? NotFound() : File(fileContent, contentType, fileName);
+        var result = await _fileService.DownloadAsync(id, cancellationToken);
+
+        if (result is null)
+            return NotFound();
+
+        return File(result.Value.stream, result.Value.contentType, result.Value.fileName);
     }
 
     [HttpGet("stream/{id}")]
